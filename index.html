@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wander World</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Literata:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaf2f6;--surface:#fff;--ink:#0f2a43;--muted:#4d6479;
+  --teal:#1b7f8c;--sun:#f4b942;--line:#c9d9e3;--on-teal:#fff;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0b1b2b;--surface:#13283d;--ink:#e8f1f7;
+  --muted:#9fb5c6;--teal:#4fc1cf;--line:#274460;--on-teal:#0b1b2b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.65 Literata,Georgia,serif}
+h1,h2,h3,.brand,button,label,input,select,textarea{
+  font-family:"Bricolage Grotesque","Segoe UI",Arial,sans-serif
+}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+header{
+  position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;
+  display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem;flex-wrap:wrap
+}
+.brand{font-weight:800;font-size:1.3rem;margin-right:auto;text-decoration:none}
+nav{display:flex;gap:1.1rem;flex-wrap:wrap}
+nav a{text-decoration:none;font:500 .95rem "Bricolage Grotesque",sans-serif;opacity:.9}
+nav a:hover{text-decoration:underline}
+#theme{
+  background:var(--sun);color:#0f2a43;border:0;border-radius:99px;
+  padding:.35rem .9rem;font-weight:700;cursor:pointer
+}
+.hero{
+  background:linear-gradient(160deg,#0f2a43 0%,#1b7f8c 100%);
+  color:#fff;padding:4.5rem 1.2rem 3.5rem;text-align:center
+}
+.hero h1{
+  font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.05;
+  margin:0 auto .8rem;max-width:14ch;font-weight:800
+}
+.hero p{max-width:52ch;margin:0 auto 1.6rem;opacity:.92}
+.search{
+  display:flex;max-width:520px;margin:0 auto;background:#fff;
+  border-radius:99px;padding:.3rem;box-shadow:0 8px 24px rgba(0,0,0,.25)
+}
+.search input{
+  flex:1;border:0;background:none;padding:.6rem 1.1rem;
+  font-size:1rem;color:#0f2a43;min-width:0
+}
+.search input:focus{outline:none}
+.search span{
+  background:var(--sun);color:#0f2a43;border-radius:99px;
+  padding:.6rem 1.1rem;font-weight:700
+}
+main{max-width:1100px;margin:0 auto;padding:0 1.2rem}
+section{padding:3rem 0 1rem}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 .4rem;font-weight:800}
+.sub{color:var(--muted);margin:0 0 1.4rem}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.chip{
+  border:2px solid var(--teal);background:none;color:var(--ink);
+  border-radius:99px;padding:.35rem 1rem;font-weight:600;cursor:pointer
+}
+.chip[aria-pressed="true"]{background:var(--teal);color:var(--on-teal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.2rem}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  overflow:hidden;text-align:left;cursor:pointer;padding:0;color:inherit;
+  font:inherit;display:flex;flex-direction:column
+}
+.card:hover{border-color:var(--teal)}
+.pic{height:130px;display:grid;place-items:center;font-size:3.4rem}
+.card .body{padding:.9rem 1rem 1.1rem}
+.card h3{margin:0;font-size:1.2rem}
+.card small{color:var(--muted)}
+.tag{
+  display:inline-block;background:var(--sun);color:#0f2a43;border-radius:6px;
+  padding:0 .5rem;font:700 .8rem "Bricolage Grotesque",sans-serif;margin-top:.5rem
+}
+#empty{display:none;color:var(--muted)}
+dialog{
+  border:0;border-radius:16px;max-width:560px;width:calc(100% - 2rem);
+  padding:0;background:var(--surface);color:var(--ink)
+}
+dialog::backdrop{background:rgba(5,15,25,.65)}
+dialog .pic{height:150px;font-size:4rem}
+.dbody{padding:1.2rem 1.4rem 1.5rem}
+.dbody h3{font-size:1.6rem;margin:0}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;margin:1rem 0}
+.facts dt{font:700 .95rem "Bricolage Grotesque",sans-serif;color:var(--teal)}
+.facts dd{margin:0}
+.close{
+  float:right;margin:.6rem;background:var(--ink);color:var(--bg);
+  border:0;border-radius:99px;padding:.3rem .9rem;font-weight:700;cursor:pointer
+}
+.wonders{
+  list-style:none;padding:0;margin:0;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.7rem
+}
+.wonders li{
+  background:var(--surface);border-left:5px solid var(--sun);
+  padding:.7rem 1rem;border-radius:8px
+}
+.wonders b{display:block;font-family:"Bricolage Grotesque",sans-serif}
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:1.4rem;display:grid;gap:1rem;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr))
+}
+label{display:grid;gap:.25rem;font-weight:600;font-size:.95rem}
+input,select,textarea{
+  font-size:1rem;padding:.55rem .7rem;border:1px solid var(--line);
+  border-radius:8px;background:var(--bg);color:var(--ink);width:100%
+}
+.result{grid-column:1/-1;font:700 1.3rem "Bricolage Grotesque",sans-serif}
+.btn{
+  background:var(--teal);color:var(--on-teal);border:0;border-radius:99px;
+  padding:.7rem 1.6rem;font-weight:700;font-size:1rem;cursor:pointer;justify-self:start
+}
+form.panel .full{grid-column:1/-1}
+#ok{display:none;grid-column:1/-1;font-weight:700;color:var(--teal)}
+footer{
+  margin-top:3rem;background:var(--ink);color:#cfe0ec;text-align:center;
+  padding:1.6rem 1rem;font-size:.9rem
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#top">Wander World</a>
+  <nav>
+    <a href="#destinations">Destinations</a>
+    <a href="#wonders">Seven Wonders</a>
+    <a href="#planner">Trip cost</a>
+    <a href="#enquiry">Enquiry</a>
+  </nav>
+  <button id="theme" type="button" aria-label="Toggle dark mode">Dark mode</button>
+</header>
+
+<div class="hero" id="top">
+  <h1>Explore the wonders of the world</h1>
+  <p>From the temples of Kyoto to the peaks of Machu Picchu: find where to go, when to go and what it costs.</p>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search a place or country, e.g. Japan" aria-label="Search destinations">
+    <span>Search</span>
+  </div>
+</div>
+
+<main>
+  <section id="destinations">
+    <h2>Destinations</h2>
+    <p class="sub">Pick a continent, then open a card for details.</p>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+    <p id="empty">No places match your search. Try another name or choose All.</p>
+  </section>
+
+  <section id="wonders">
+    <h2>The New Seven Wonders</h2>
+    <p class="sub">The seven sites chosen in the 2007 global vote.</p>
+    <ul class="wonders">
+      <li><b>Great Wall of China</b>China</li>
+      <li><b>Petra</b>Jordan</li>
+      <li><b>Christ the Redeemer</b>Brazil</li>
+      <li><b>Machu Picchu</b>Peru</li>
+      <li><b>Chichén Itzá</b>Mexico</li>
+      <li><b>Colosseum</b>Italy</li>
+      <li><b>Taj Mahal</b>India</li>
+    </ul>
+  </section>
+
+  <section id="planner">
+    <h2>Trip cost calculator</h2>
+    <p class="sub">Estimate daily costs plus flights. Prices are rough averages in Indian rupees.</p>
+    <div class="panel">
+      <label>Destination<select id="cDest"></select></label>
+      <label>Days<input id="cDays" type="number" min="1" max="60" value="5"></label>
+      <label>Travellers<input id="cPeople" type="number" min="1" max="20" value="2"></label>
+      <label>Flight per person (INR)<input id="cFlight" type="number" min="0" step="1000" value="50000"></label>
+      <div class="result" id="cOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="enquiry">
+    <h2>Trip enquiry</h2>
+    <p class="sub">Fill this demo form to see a confirmation.</p>
+    <form class="panel" id="form">
+      <label>Name<input required id="fName"></label>
+      <label>Email<input required type="email" id="fMail"></label>
+      <label>Destination<select id="fDest"></select></label>
+      <label>Travel month<input type="month" id="fMonth"></label>
+      <label class="full">Message<textarea rows="3" id="fMsg" placeholder="Number of people, budget, interests..."></textarea></label>
+      <button class="btn" type="submit">Send enquiry</button>
+      <div id="ok" role="status"></div>
+    </form>
+  </section>
+</main>
+
+<footer>© 2026 Wander World. Prices and seasons are approximate; check current travel advice before booking.</footer>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <button class="close" id="dClose" type="button">Close</button>
+  <div class="pic" id="dPic"></div>
+  <div class="dbody">
+    <h3 id="dTitle"></h3><small id="dLoc"></small>
+    <p id="dText"></p>
+    <dl class="facts">
+      <dt>Best time</dt><dd id="dBest"></dd>
+      <dt>Top sights</dt><dd id="dSights"></dd>
+      <dt>Budget</dt><dd id="dBudget"></dd>
+    </dl>
+    <button class="btn" id="dPlan" type="button">Plan this trip</button>
+  </div>
+</dialog>
+
+<script>
+var P=[
+["Tokyo","Japan","Asia","🗼","#e4572e,#f4b942","Mar–May, Oct–Nov","Senso-ji Temple, Shibuya Crossing, Meiji Shrine, Tsukiji food markets",150,"A neon-lit capital where ancient shrines sit between skyscrapers, with some of the best food in the world."],
+["Kyoto","Japan","Asia","⛩️","#b5338a,#f4b942","Mar–Apr (cherry blossom), Nov (autumn leaves)","Fushimi Inari Shrine, Kinkaku-ji, Arashiyama Bamboo Grove, Gion district",130,"Japan’s old imperial capital, known for thousands of shrines, tea houses and geisha districts."],
+["Mount Fuji","Japan","Asia","🗻","#2a6fb0,#9fd8e6","Jul–early Sep (climbing), Oct–Feb (clear views)","Fuji Five Lakes, Chureito Pagoda, Hakone, Oshino Hakkai",120,"Japan’s highest peak at 3,776 m, a sacred symbol seen best from the lakes around its base."],
+["Taj Mahal","India","Asia","🕌","#c9b6a0,#f6e7d8","Oct–Mar","Taj Mahal at sunrise, Agra Fort, Mehtab Bagh, Fatehpur Sikri",60,"A white marble tomb built by Shah Jahan in memory of his wife Mumtaz Mahal."],
+["Great Wall of China","China","Asia","🏯","#3c7a4a,#a9d18e","Apr–May, Sep–Oct","Badaling, Mutianyu, Jinshanling, Simatai",90,"A defensive wall stretching thousands of kilometres across northern China."],
+["Eiffel Tower","France","Europe","🗼","#5b6fd6,#c8d0ff","May–Jun, Sep–Oct","Eiffel Tower, Louvre, Notre-Dame, Seine river cruise",180,"The iron icon of Paris, with sweeping views from its top level."],
+["Santorini","Greece","Europe","🏝️","#1b6fbf,#ffffff","May–Jun, Sep–Oct","Oia sunset, Fira, Red Beach, caldera boat trip",170,"A volcanic island of white villages and blue domes on the Aegean Sea."],
+["Colosseum","Italy","Europe","🏛️","#b0643a,#f0c27b","Apr–Jun, Sep–Oct","Colosseum, Roman Forum, Pantheon, Trevi Fountain",160,"Rome’s ancient amphitheatre, which once held around 50,000 spectators."],
+["Pyramids of Giza","Egypt","Africa","🔺","#d19a3a,#f7dd8c","Oct–Apr","Great Pyramid, Sphinx, Egyptian Museum, Nile cruise",80,"The last surviving wonder of the ancient world, standing just outside Cairo."],
+["Serengeti","Tanzania","Africa","🦁","#7a8f2a,#e6d36b","Jun–Oct (Great Migration)","Wildebeest migration, Ngorongoro Crater, hot air balloon safari",350,"Vast savannah famous for big cats and one of the greatest animal migrations on Earth."],
+["Machu Picchu","Peru","Americas","🦙","#2f7d57,#9fd9b5","May–Sep (dry season)","Inca Trail, Sun Gate, Huayna Picchu, Sacred Valley",110,"A 15th-century Inca citadel high in the Andes, reached by train or a multi-day trek."],
+["Grand Canyon","USA","Americas","🏜️","#c2562d,#f2b36b","Mar–May, Sep–Nov","South Rim viewpoints, Bright Angel Trail, Skywalk, Colorado River rafting",170,"A 446 km canyon carved by the Colorado River, up to 1.8 km deep."],
+["Christ the Redeemer","Brazil","Americas","🗽","#1f9d8a,#bff0e0","Dec–Mar, Sep–Oct","Corcovado summit, Sugarloaf Mountain, Copacabana beach",100,"A 30 m statue watching over Rio de Janeiro from the top of Corcovado."],
+["Sydney Opera House","Australia","Oceania","🎭","#2a8ad6,#f5f5f5","Sep–Nov, Mar–May","Opera House tour, Harbour Bridge, Bondi Beach, Blue Mountains",200,"A sail-shaped landmark on Sydney Harbour and a world-class performing arts venue."]
+];
+
+var RATE=95;
+function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+function day(p){return Math.round(p[7]*RATE/100)*100}
+var cont=["All","Asia","Europe","Africa","Americas","Oceania"],cur="All";
+var $=function(i){return document.getElementById(i)};
+function esc(s){
+  return s.replace(/[&<>"]/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]
+  })
+}
+function chips(){
+  $("chips").innerHTML=cont.map(function(c){
+    return '<button class="chip" type="button" aria-pressed="'+(c===cur)+'" data-c="'+c+'">'+c+'</button>'
+  }).join("")
+}
+function draw(){
+  var q=$("q").value.trim().toLowerCase(),n=0;
+  $("grid").innerHTML=P.map(function(p,i){
+    if((cur!=="All"&&p[2]!==cur)||(q&&(p[0]+" "+p[1]).toLowerCase().indexOf(q)<0))return "";
+    n++;
+    return '<button class="card" type="button" data-i="'+i+'">'+
+      '<div class="pic" style="background:linear-gradient(135deg,'+p[4].split(",")[0]+','+p[4].split(",")[1]+')">'+p[3]+'</div>'+
+      '<div class="body"><h3>'+esc(p[0])+'</h3><small>'+esc(p[1])+' · '+p[2]+'</small><br>'+
+      '<span class="tag">From '+inr(day(p))+'/day</span></div></button>';
+  }).join("");
+  $("empty").style.display=n?"none":"block";
+}
+function open_(i){
+  var p=P[i],c=p[4].split(",");
+  $("dPic").style.background="linear-gradient(135deg,"+c[0]+","+c[1]+")";
+  $("dPic").textContent=p[3];
+  $("dTitle").textContent=p[0];
+  $("dLoc").textContent=p[1]+", "+p[2];
+  $("dText").textContent=p[8];
+  $("dBest").textContent=p[5];
+  $("dSights").textContent=p[6];
+  $("dBudget").textContent="About "+inr(day(p))+" per person per day (stay, food, local travel)";
+  $("dPlan").onclick=function(){
+    $("dlg").close();$("cDest").value=i;$("fDest").value=i;calc();
+    $("planner").scrollIntoView()
+  };
+  $("dlg").showModal();
+}
+function calc(){
+  var p=P[+$("cDest").value];
+  var d=Math.max(1,+$("cDays").value||1);
+  var n=Math.max(1,+$("cPeople").value||1);
+  var f=Math.max(0,+$("cFlight").value||0);
+  var t=day(p)*d*n+f*n;
+  $("cOut").textContent="Estimated total for "+n+
+    (n>1?" travellers":" traveller")+": "+inr(t)+" (about "+inr(t/n)+" each)";
+}
+var opts=P.map(function(p,i){
+  return '<option value="'+i+'">'+esc(p[0])+', '+esc(p[1])+'</option>'
+}).join("");
+$("cDest").innerHTML=opts;
+$("fDest").innerHTML=opts;
+
+$("chips").addEventListener("click",function(e){
+  var c=e.target.getAttribute("data-c");
+  if(c){cur=c;chips();draw()}
+});
+$("grid").addEventListener("click",function(e){
+  var b=e.target.closest(".card");
+  if(b)open_(+b.getAttribute("data-i"))
+});
+$("q").addEventListener("input",draw);
+["cDest","cDays","cPeople","cFlight"].forEach(function(id){
+  $(id).addEventListener("input",calc)
+});
+$("dClose").onclick=function(){$("dlg").close()};
+$("dlg").addEventListener("click",function(e){
+  if(e.target===$("dlg"))$("dlg").close()
+});
+$("form").addEventListener("submit",function(e){
+  e.preventDefault();
+  $("ok").style.display="block";
+  $("ok").textContent="Thanks, "+$("fName").value+
+    ". Your enquiry about "+P[+$("fDest").value][0]+
+    " is ready. This demo does not send messages.";
+  this.reset()
+});
+$("theme").onclick=function(){
+  var r=document.documentElement;
+  var dark=r.getAttribute("data-theme")==="dark"||
+    (!r.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);
+  r.setAttribute("data-theme",dark?"light":"dark");
+  $("theme").textContent=dark?"Dark mode":"Light mode"
+};
+chips();draw();calc();
+</script>
+</body>
+</html>
